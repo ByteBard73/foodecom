@@ -1,0 +1,61 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'store/css/product.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="product-page">
+  <div class="product-container">
+    <div class="product-gallery">
+      <div class="image-card">
+        <img class="main-image" src="{{ product.image.url }}" alt="{{ product.name }}">
+      </div>
+    </div>
+
+    <div class="product-info">
+      <h1 class="product-title">{{ product.name }}</h1>
+      <div class="badges">
+        <span class="badge">Fresh</span>
+        <span class="badge">Best Seller</span>
+      </div>
+      <p class="product-price">Rs. {{ product.price }}</p>
+      <p class="product-desc">{{ product.description }}</p>
+
+      <form class="add-to-cart-form" method="POST" action="{% url 'add_to_cart' product.id %}">
+        {% csrf_token %}
+        <label class="qty-label" for="quantity">Quantity</label>
+        <div class="qty-group">
+          <button class="qty-btn" type="button" data-action="dec" aria-label="Decrease quantity">−</button>
+          <input id="quantity" class="qty-input" type="number" name="quantity" value="1" min="1" title="Quantity">
+          <button class="qty-btn" type="button" data-action="inc" aria-label="Increase quantity">+</button>
+        </div>
+        <button type="submit" class="cta primary">Add to Cart</button>
+      </form>
+
+      <ul class="benefits">
+        <li>🚚 Free delivery for orders over Rs. 499</li>
+        <li>🥦 Prepared with fresh, quality ingredients</li>
+        <li>🛡️ Secure checkout</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<script>
+  (function(){
+    const container = document.querySelector('.add-to-cart-form');
+    if (!container) return;
+    const input = container.querySelector('.qty-input');
+    container.addEventListener('click', function(e){
+      const btn = e.target.closest('.qty-btn');
+      if (!btn) return;
+      const action = btn.getAttribute('data-action');
+      const current = parseInt(input.value || '1', 10) || 1;
+      if (action === 'inc') input.value = current + 1;
+      if (action === 'dec') input.value = Math.max(1, current - 1);
+    });
+  })();
+</script>
+{% endblock %}
